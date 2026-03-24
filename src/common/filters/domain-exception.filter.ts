@@ -8,8 +8,9 @@ import { Response } from 'express';
 import { ConflictException } from '../exceptions/conflict.exception.js';
 import { DomainValidationException } from '../exceptions/validation.exception.js';
 import { NotFoundException } from '../exceptions/not-found.exception.js';
+import { UnauthorizedException } from '../exceptions/unauthorized.exception.js';
 
-@Catch(NotFoundException, ConflictException, DomainValidationException)
+@Catch(NotFoundException, ConflictException, DomainValidationException, UnauthorizedException)
 export class DomainExceptionFilter implements ExceptionFilter {
   catch(exception: Error, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -19,6 +20,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
       NotFoundException: HttpStatus.NOT_FOUND,
       ConflictException: HttpStatus.CONFLICT,
       DomainValidationException: HttpStatus.UNPROCESSABLE_ENTITY,
+      UnauthorizedException: HttpStatus.UNAUTHORIZED,
     };
 
     const status = statusMap[exception.name] ?? HttpStatus.INTERNAL_SERVER_ERROR;

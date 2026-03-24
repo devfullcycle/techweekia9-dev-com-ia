@@ -13,6 +13,8 @@ services:
       DB_NAME: fullcycle
       DB_USER: fullcycle
       DB_PASS: fullcycle
+      JWT_SECRET: super-secret-jwt-key-change-in-production-please
+      JWT_EXPIRES_IN: 7d
     depends_on:
       - db
 
