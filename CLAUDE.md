@@ -61,31 +61,27 @@ The dev container (`Dockerfile.dev`) runs as the `node` user and keeps the conta
 
 ### Layered Architecture (MVC)
 
-Standard NestJS scaffold. Entry point is `src/main.ts`, listening on `process.env.PORT` or 3000. The app module (`src/app.module.ts`) registers controllers and providers.
-
-The project follows strict layer separation:
-
-- **Controllers** are thin HTTP intermediaries. They handle request parsing, input validation (via DTOs/pipes), HTTP status codes, and response shaping. They delegate all business logic to services. Controllers are the only layer that knows about HTTP (request, response, headers, status codes).
-- **Services** contain all business logic and are HTTP-agnostic. A service **must not** import or use any HTTP concept — no `Request`/`Response` objects, no `HttpException` or HTTP status codes, no header manipulation. Services throw domain-specific errors (custom exception classes) that controllers or exception filters map to HTTP responses. This ensures services are reusable by any client (CLI, queue worker, gRPC, etc.).
-- **Repositories / Data Access** — TypeORM entities and repositories handle persistence.
+Standard NestJS scaffold. Follow the layered architecture pattern with clear separation of concerns:
+- **Controllers**: Handle HTTP requests, delegate to services, return responses. No business logic
+- **Services**: Contain business logic, interact with repositories, perform operations. No HTTP or database code
+- **Repositories**: Handle database interactions via TypeORM. No business logic
+- **Modules**: Group related controllers, services, and repositories. No logic should break these boundaries. For example, controllers should never call repositories directly or contain business logic.
 
 ### Design Patterns
 
 When implementing classes, watch for repetitive patterns and verbose code. Apply design patterns (Strategy, Factory, Builder, etc.) where they reduce duplication and improve clarity. Avoid premature abstraction — apply patterns only when the complexity justifies them.
 
-TypeScript is configured with `nodenext` module resolution, ES2023 target, and decorator metadata enabled (`emitDecoratorMetadata`/`experimentalDecorators`). The build excludes test files via `tsconfig.build.json`.
+### TypeScript
 
-## REST API Best Practices
+Always use TypeScript in strict mode. TypeScript is configured with `nodenext` module resolution, ES2023 target, and decorator metadata enabled (`emitDecoratorMetadata`/`experimentalDecorators`). The build excludes test files via `tsconfig.build.json`.
 
-This is a REST API. Every endpoint must follow these conventions:
+## REST API
 
-- **URL design**: Use plural nouns for resources (`/products`, `/orders`). Nest sub-resources logically (`/orders/:id/items`). Avoid verbs in URLs.
-- **HTTP methods**: `GET` (read), `POST` (create), `PUT` (full replace), `PATCH` (partial update), `DELETE` (remove). Use them semantically.
-- **Status codes**: Use precise codes — `201 Created` for POST success, `204 No Content` for DELETE, `400 Bad Request` for validation errors, `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity`, etc. Never return `200` for everything.
-- **Input validation**: All incoming data must be validated using class-validator DTOs with NestJS `ValidationPipe`. Never trust raw input.
-- **Error responses**: Return consistent error payloads with `statusCode`, `message`, and `error` fields. Use NestJS exception filters for centralized error handling.
-- **Headers**: Set appropriate `Content-Type`, handle `Accept` headers. Use pagination headers or envelope when listing resources.
-- **Pagination**: List endpoints must support pagination (`limit`/`offset` or cursor-based).
+This project is a REST API. Every endpoint must follow REST best practices: proper HTTP methods, precise status codes, consistent error payloads, input validation via DTOs, and pagination on list endpoints. 
+
+## Testing
+
+Every feature must include tests. No feature is complete without corresponding tests.
 
 ## Database & Migrations
 
@@ -96,25 +92,6 @@ Workflow:
 2. Generate a migration: `docker compose exec nestjs-api npx typeorm migration:generate src/migrations/<Name> -d src/data-source.ts`
 3. Review the generated migration.
 4. Run it: `docker compose exec nestjs-api npx typeorm migration:run -d src/data-source.ts`
-
-## Testing Strategy
-
-Every feature must include tests. Follow this testing pyramid:
-
-### Unit Tests (`*.spec.ts`)
-- **Controllers**: Test that they delegate correctly to services, validate inputs, and return proper HTTP responses/status codes. Mock the service layer.
-- **Services**: Test business logic in isolation. Mock repositories and external dependencies.
-- **Other structures** (guards, pipes, interceptors, etc.): Test loading and behavior.
-- Unit tests validate module loading and dependency injection wiring — always verify that the module compiles and services resolve.
-
-### Integration Tests
-- For any artifact that depends on external infrastructure (database, file system, etc.), use **integration tests with the real tool** running inside Docker. Do not mock the database — use an actual PostgreSQL instance.
-- Exception: external HTTP services (third-party APIs) may be mocked when calling them directly in tests is impractical or costly.
-
-### E2E Tests (`*.e2e-spec.ts`)
-- Always evaluate the need for E2E tests to validate end-to-end behavior through the HTTP layer.
-- E2E tests exercise the full request lifecycle: HTTP request → controller → service → database → response.
-- Run these inside the Docker container against real infrastructure.
 
 ## Documentation Validation
 
