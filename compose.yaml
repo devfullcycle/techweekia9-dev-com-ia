@@ -1,12 +1,20 @@
 services:
   nestjs-api:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile.dev
     ports:
       - 3000:3000
     volumes:
       - .:/home/node/app
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: fullcycle
+      DB_USER: fullcycle
+      DB_PASS: fullcycle
+    depends_on:
+      - db
 
   db:
     image: postgres:16

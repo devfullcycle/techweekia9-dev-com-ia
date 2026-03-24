@@ -41,9 +41,9 @@ docker compose exec nestjs-api npm run test:e2e
 # Test coverage
 docker compose exec nestjs-api npm run test:cov
 
-# TypeORM migrations
-docker compose exec nestjs-api npx typeorm migration:generate src/migrations/<MigrationName> -d src/data-source.ts
-docker compose exec nestjs-api npx typeorm migration:run -d src/data-source.ts
+# TypeORM migrations (uses ts-node + register script for nodenext resolution)
+docker compose exec nestjs-api npx ts-node -r ./scripts/register-ts-paths.cjs -r tsconfig-paths/register node_modules/typeorm/cli.js migration:generate src/migrations/<MigrationName> -d src/data-source.ts
+docker compose exec nestjs-api npx ts-node -r ./scripts/register-ts-paths.cjs -r tsconfig-paths/register node_modules/typeorm/cli.js migration:run -d src/data-source.ts
 
 # PostgreSQL access
 docker compose exec db psql -U fullcycle -d fullcycle
@@ -89,9 +89,9 @@ The project uses TypeORM with PostgreSQL. Although `synchronize: true` is enable
 
 Workflow:
 1. Create/modify the TypeORM entity.
-2. Generate a migration: `docker compose exec nestjs-api npx typeorm migration:generate src/migrations/<Name> -d src/data-source.ts`
+2. Generate a migration using the command above.
 3. Review the generated migration.
-4. Run it: `docker compose exec nestjs-api npx typeorm migration:run -d src/data-source.ts`
+4. Run it using the command above.
 
 ## Documentation Validation
 
