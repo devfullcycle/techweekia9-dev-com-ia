@@ -54,7 +54,11 @@ describe('ProductsService (integration)', () => {
 
   async function seedCategory(name: string): Promise<Category> {
     const repo = dataSource.getRepository(Category);
-    const cat = repo.create({ name, slug: name.toLowerCase().replace(/\s/g, '-'), order: 0 });
+    const cat = repo.create({
+      name,
+      slug: name.toLowerCase().replace(/\s/g, '-'),
+      order: 0,
+    });
     return repo.save(cat);
   }
 
@@ -72,7 +76,9 @@ describe('ProductsService (integration)', () => {
 
     const product = repo.create({
       name: overrides.name ?? 'Produto Teste',
-      slug: (overrides.name ?? 'Produto Teste').toLowerCase().replace(/\s+/g, '-'),
+      slug: (overrides.name ?? 'Produto Teste')
+        .toLowerCase()
+        .replace(/\s+/g, '-'),
       description: null,
       price: overrides.price ?? 99.9,
       promotionalPrice: null,
@@ -82,10 +88,18 @@ describe('ProductsService (integration)', () => {
     });
     const saved = await repo.save(product);
 
-    const img = imgRepo.create({ url: 'https://example.com/img.jpg', isPrimary: true, order: 0, product: saved });
+    const img = imgRepo.create({
+      url: 'https://example.com/img.jpg',
+      isPrimary: true,
+      order: 0,
+      product: saved,
+    });
     await imgRepo.save(img);
 
-    return repo.findOne({ where: { id: saved.id }, relations: { images: true } }) as Promise<Product>;
+    return repo.findOne({
+      where: { id: saved.id },
+      relations: { images: true },
+    }) as Promise<Product>;
   }
 
   const baseQuery = (): ProductQueryDto => {

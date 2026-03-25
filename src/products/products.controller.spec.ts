@@ -165,7 +165,9 @@ describe('ProductsController', () => {
       const result = await controller.updateStock('prod-uuid', { quantity: 5 });
 
       expect(result).toBe(product);
-      expect(service.updateStock).toHaveBeenCalledWith('prod-uuid', { quantity: 5 });
+      expect(service.updateStock).toHaveBeenCalledWith('prod-uuid', {
+        quantity: 5,
+      });
     });
   });
 });

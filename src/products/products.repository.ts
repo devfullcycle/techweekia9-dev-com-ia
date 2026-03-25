@@ -30,7 +30,9 @@ export class ProductsRepository {
     }
 
     if (query.categoryId) {
-      qb.andWhere('category.id = :categoryId', { categoryId: query.categoryId });
+      qb.andWhere('category.id = :categoryId', {
+        categoryId: query.categoryId,
+      });
     }
 
     if (query.minPrice !== undefined) {
@@ -45,7 +47,10 @@ export class ProductsRepository {
       qb.andWhere('product.stock > 0');
     }
 
-    const sortMap: Record<SortBy, { field: string; direction: 'ASC' | 'DESC' }> = {
+    const sortMap: Record<
+      SortBy,
+      { field: string; direction: 'ASC' | 'DESC' }
+    > = {
       [SortBy.PRICE_ASC]: { field: 'product.price', direction: 'ASC' },
       [SortBy.PRICE_DESC]: { field: 'product.price', direction: 'DESC' },
       [SortBy.NEWEST]: { field: 'product.createdAt', direction: 'DESC' },

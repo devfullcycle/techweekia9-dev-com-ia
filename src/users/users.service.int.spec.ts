@@ -51,7 +51,11 @@ describe('UsersService (integration)', () => {
 
   describe('createUser', () => {
     it('should persist user with hashed password', async () => {
-      const user = await service.createUser('Alice', 'alice@test.com', 'pass1234');
+      const user = await service.createUser(
+        'Alice',
+        'alice@test.com',
+        'pass1234',
+      );
 
       expect(user.id).toBeDefined();
       expect(user.email).toBe('alice@test.com');
@@ -62,7 +66,9 @@ describe('UsersService (integration)', () => {
     it('should throw ConflictException on duplicate email', async () => {
       await service.createUser('Alice', 'alice@test.com', 'pass1234');
 
-      await expect(service.createUser('Alice2', 'alice@test.com', 'other1234')).rejects.toThrow(ConflictException);
+      await expect(
+        service.createUser('Alice2', 'alice@test.com', 'other1234'),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
@@ -79,14 +85,18 @@ describe('UsersService (integration)', () => {
     });
 
     it('should be silent when email does not exist', async () => {
-      await expect(service.generatePasswordResetToken('noone@test.com')).resolves.not.toThrow();
+      await expect(
+        service.generatePasswordResetToken('noone@test.com'),
+      ).resolves.not.toThrow();
     });
 
     it('should fail reset with invalid token', async () => {
       await service.createUser('Carol', 'carol@test.com', 'pass1234');
       await service.generatePasswordResetToken('carol@test.com');
 
-      await expect(service.resetPassword('wrongtoken', 'newpass1234')).rejects.toThrow(DomainValidationException);
+      await expect(
+        service.resetPassword('wrongtoken', 'newpass1234'),
+      ).rejects.toThrow(DomainValidationException);
     });
   });
 });

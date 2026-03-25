@@ -58,14 +58,18 @@ describe('CategoriesService', () => {
     it('should throw NotFoundException when category does not exist', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.findOne('non-existent')).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('non-existent')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('create', () => {
     it('should generate slug from name with diacritics', async () => {
       repo.findBySlug.mockResolvedValue(null);
-      repo.save.mockImplementation((c: Category) => Promise.resolve({ ...c, id: 'uuid' }));
+      repo.save.mockImplementation((c: Category) =>
+        Promise.resolve({ ...c, id: 'uuid' }),
+      );
 
       await service.create({ name: 'Eletrônicos' });
 
@@ -77,7 +81,9 @@ describe('CategoriesService', () => {
 
     it('should generate slug with hyphens for spaces', async () => {
       repo.findBySlug.mockResolvedValue(null);
-      repo.save.mockImplementation((c: Category) => Promise.resolve({ ...c, id: 'uuid' }));
+      repo.save.mockImplementation((c: Category) =>
+        Promise.resolve({ ...c, id: 'uuid' }),
+      );
 
       await service.create({ name: 'Casa e Jardim' });
 
@@ -85,14 +91,21 @@ describe('CategoriesService', () => {
     });
 
     it('should throw ConflictException when slug already exists', async () => {
-      repo.findBySlug.mockResolvedValue({ id: 'other', slug: 'eletronicos' } as Category);
+      repo.findBySlug.mockResolvedValue({
+        id: 'other',
+        slug: 'eletronicos',
+      } as Category);
 
-      await expect(service.create({ name: 'Eletrônicos' })).rejects.toThrow(ConflictException);
+      await expect(service.create({ name: 'Eletrônicos' })).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should use default order 0 when not provided', async () => {
       repo.findBySlug.mockResolvedValue(null);
-      repo.save.mockImplementation((c: Category) => Promise.resolve({ ...c, id: 'uuid' }));
+      repo.save.mockImplementation((c: Category) =>
+        Promise.resolve({ ...c, id: 'uuid' }),
+      );
 
       await service.create({ name: 'Games' });
 
@@ -103,7 +116,9 @@ describe('CategoriesService', () => {
 
     it('should use provided order', async () => {
       repo.findBySlug.mockResolvedValue(null);
-      repo.save.mockImplementation((c: Category) => Promise.resolve({ ...c, id: 'uuid' }));
+      repo.save.mockImplementation((c: Category) =>
+        Promise.resolve({ ...c, id: 'uuid' }),
+      );
 
       await service.create({ name: 'Games', order: 3 });
 
@@ -115,7 +130,12 @@ describe('CategoriesService', () => {
 
   describe('update', () => {
     it('should regenerate slug when name changes', async () => {
-      const category = { id: 'id1', name: 'Roupas', slug: 'roupas', order: 0 } as Category;
+      const category = {
+        id: 'id1',
+        name: 'Roupas',
+        slug: 'roupas',
+        order: 0,
+      } as Category;
       repo.findById.mockResolvedValue(category);
       repo.findBySlug.mockResolvedValue(null);
       repo.save.mockImplementation((c: Category) => Promise.resolve(c));
@@ -128,7 +148,12 @@ describe('CategoriesService', () => {
     });
 
     it('should not regenerate slug when only order changes', async () => {
-      const category = { id: 'id1', name: 'Roupas', slug: 'roupas', order: 0 } as Category;
+      const category = {
+        id: 'id1',
+        name: 'Roupas',
+        slug: 'roupas',
+        order: 0,
+      } as Category;
       repo.findById.mockResolvedValue(category);
       repo.save.mockImplementation((c: Category) => Promise.resolve(c));
 
@@ -141,17 +166,29 @@ describe('CategoriesService', () => {
     });
 
     it('should throw ConflictException when new name slug conflicts with another category', async () => {
-      const category = { id: 'id1', name: 'Roupas', slug: 'roupas', order: 0 } as Category;
+      const category = {
+        id: 'id1',
+        name: 'Roupas',
+        slug: 'roupas',
+        order: 0,
+      } as Category;
       repo.findById.mockResolvedValue(category);
-      repo.findBySlug.mockResolvedValue({ id: 'id2', slug: 'calcados' } as Category);
+      repo.findBySlug.mockResolvedValue({
+        id: 'id2',
+        slug: 'calcados',
+      } as Category);
 
-      await expect(service.update('id1', { name: 'Calçados' })).rejects.toThrow(ConflictException);
+      await expect(service.update('id1', { name: 'Calçados' })).rejects.toThrow(
+        ConflictException,
+      );
     });
 
     it('should throw NotFoundException when category does not exist', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.update('non-existent', { name: 'X' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.update('non-existent', { name: 'X' }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -168,7 +205,9 @@ describe('CategoriesService', () => {
     it('should throw NotFoundException when category does not exist', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.remove('non-existent')).rejects.toThrow(NotFoundException);
+      await expect(service.remove('non-existent')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 });

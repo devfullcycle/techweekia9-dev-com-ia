@@ -10,7 +10,12 @@ import { DomainValidationException } from '../exceptions/validation.exception.js
 import { NotFoundException } from '../exceptions/not-found.exception.js';
 import { UnauthorizedException } from '../exceptions/unauthorized.exception.js';
 
-@Catch(NotFoundException, ConflictException, DomainValidationException, UnauthorizedException)
+@Catch(
+  NotFoundException,
+  ConflictException,
+  DomainValidationException,
+  UnauthorizedException,
+)
 export class DomainExceptionFilter implements ExceptionFilter {
   catch(exception: Error, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -23,7 +28,8 @@ export class DomainExceptionFilter implements ExceptionFilter {
       UnauthorizedException: HttpStatus.UNAUTHORIZED,
     };
 
-    const status = statusMap[exception.name] ?? HttpStatus.INTERNAL_SERVER_ERROR;
+    const status =
+      statusMap[exception.name] ?? HttpStatus.INTERNAL_SERVER_ERROR;
 
     response.status(status).json({
       statusCode: status,

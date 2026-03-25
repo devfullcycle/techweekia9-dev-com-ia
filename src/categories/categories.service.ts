@@ -23,7 +23,10 @@ export class CategoriesService {
   async create(dto: CreateCategoryDto): Promise<Category> {
     const slug = this.generateSlug(dto.name);
     const existing = await this.repo.findBySlug(slug);
-    if (existing) throw new ConflictException(`Category with slug '${slug}' already exists`);
+    if (existing)
+      throw new ConflictException(
+        `Category with slug '${slug}' already exists`,
+      );
 
     const category = new Category();
     category.name = dto.name;
@@ -40,7 +43,9 @@ export class CategoriesService {
       const newSlug = this.generateSlug(dto.name);
       const existing = await this.repo.findBySlug(newSlug);
       if (existing && existing.id !== id) {
-        throw new ConflictException(`Category with slug '${newSlug}' already exists`);
+        throw new ConflictException(
+          `Category with slug '${newSlug}' already exists`,
+        );
       }
       category.name = dto.name;
       category.slug = newSlug;

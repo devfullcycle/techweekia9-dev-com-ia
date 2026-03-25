@@ -11,7 +11,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
-import { CurrentUser, CurrentUserPayload } from '../auth/decorators/current-user.decorator.js';
+import {
+  CurrentUser,
+  CurrentUserPayload,
+} from '../auth/decorators/current-user.decorator.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { CreateAddressDto } from './dto/create-address.dto.js';
 import { UpdateAddressDto } from './dto/update-address.dto.js';
@@ -26,7 +29,12 @@ export class UsersController {
   @Get('me')
   async getMe(@CurrentUser() currentUser: CurrentUserPayload) {
     const user = await this.usersService.findById(currentUser.id);
-    const { password: _, resetToken: __, resetTokenExpiresAt: ___, ...safe } = user;
+    const {
+      password: _,
+      resetToken: __,
+      resetTokenExpiresAt: ___,
+      ...safe
+    } = user;
     return safe;
   }
 
@@ -36,7 +44,12 @@ export class UsersController {
     @Body() dto: UpdateProfileDto,
   ) {
     const user = await this.usersService.updateProfile(currentUser.id, dto);
-    const { password: _, resetToken: __, resetTokenExpiresAt: ___, ...safe } = user;
+    const {
+      password: _,
+      resetToken: __,
+      resetTokenExpiresAt: ___,
+      ...safe
+    } = user;
     return safe;
   }
 

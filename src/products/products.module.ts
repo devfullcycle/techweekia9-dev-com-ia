@@ -8,7 +8,10 @@ import { ProductsRepository } from './products.repository.js';
 import { ProductsService } from './products.service.js';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Product, ProductImage]), CategoriesModule],
+  imports: [
+    TypeOrmModule.forFeature([Product, ProductImage]),
+    CategoriesModule,
+  ],
   controllers: [ProductsController],
   providers: [ProductsService, ProductsRepository],
   exports: [ProductsService],

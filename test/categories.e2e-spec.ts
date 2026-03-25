@@ -21,7 +21,9 @@ describe('Categories (e2e)', () => {
 
   describe('GET /api/categories', () => {
     it('should return 200 with empty array when no categories exist', async () => {
-      const res = await request(app.getHttpServer()).get('/api/categories').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/api/categories')
+        .expect(200);
       expect(res.body).toEqual([]);
     });
 
@@ -31,7 +33,9 @@ describe('Categories (e2e)', () => {
         .send({ name: 'Eletrônicos' })
         .expect(201);
 
-      const res = await request(app.getHttpServer()).get('/api/categories').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/api/categories')
+        .expect(200);
       expect(res.body).toHaveLength(1);
       expect(res.body[0].name).toBe('Eletrônicos');
       expect(res.body[0].slug).toBe('eletronicos');
@@ -51,7 +55,10 @@ describe('Categories (e2e)', () => {
     });
 
     it('should return 400 when name is missing', async () => {
-      await request(app.getHttpServer()).post('/api/categories').send({}).expect(400);
+      await request(app.getHttpServer())
+        .post('/api/categories')
+        .send({})
+        .expect(400);
     });
 
     it('should return 409 when slug conflicts', async () => {

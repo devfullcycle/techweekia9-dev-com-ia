@@ -56,7 +56,12 @@ describe('CategoriesController', () => {
   describe('create', () => {
     it('should delegate to service.create and return created category', async () => {
       const dto = { name: 'Beleza' };
-      const created = { id: 'uuid2', name: 'Beleza', slug: 'beleza', order: 0 } as Category;
+      const created = {
+        id: 'uuid2',
+        name: 'Beleza',
+        slug: 'beleza',
+        order: 0,
+      } as Category;
       service.create.mockResolvedValue(created);
 
       const result = await controller.create(dto);
@@ -69,7 +74,12 @@ describe('CategoriesController', () => {
   describe('update', () => {
     it('should delegate to service.update and return updated category', async () => {
       const dto = { name: 'Beleza & Saúde' };
-      const updated = { id: 'uuid2', name: 'Beleza & Saúde', slug: 'beleza-saude', order: 0 } as Category;
+      const updated = {
+        id: 'uuid2',
+        name: 'Beleza & Saúde',
+        slug: 'beleza-saude',
+        order: 0,
+      } as Category;
       service.update.mockResolvedValue(updated);
 
       const result = await controller.update('uuid2', dto);

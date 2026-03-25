@@ -4,7 +4,10 @@ import { ConflictException } from '../common/exceptions/conflict.exception.js';
 import { DomainValidationException } from '../common/exceptions/validation.exception.js';
 import { NotFoundException } from '../common/exceptions/not-found.exception.js';
 import { PaginatedResult } from '../common/types/paginated-result.type.js';
-import { CreateProductDto, CreateProductImageDto } from './dto/create-product.dto.js';
+import {
+  CreateProductDto,
+  CreateProductImageDto,
+} from './dto/create-product.dto.js';
 import { ProductQueryDto } from './dto/product-query.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { UpdateStockDto } from './dto/update-stock.dto.js';
@@ -50,7 +53,9 @@ export class ProductsService {
 
   async create(dto: CreateProductDto): Promise<Product> {
     if (!dto.images || dto.images.length === 0) {
-      throw new DomainValidationException('Product must have at least one image');
+      throw new DomainValidationException(
+        'Product must have at least one image',
+      );
     }
 
     if (dto.categoryId) {
@@ -92,7 +97,9 @@ export class ProductsService {
       const newSlug = this.generateSlug(dto.name);
       const existing = await this.productsRepo.findBySlug(newSlug);
       if (existing && existing.id !== id) {
-        throw new ConflictException(`Product with slug '${newSlug}' already exists`);
+        throw new ConflictException(
+          `Product with slug '${newSlug}' already exists`,
+        );
       }
       product.name = dto.name;
       product.slug = newSlug;
@@ -100,7 +107,8 @@ export class ProductsService {
 
     if (dto.description !== undefined) product.description = dto.description;
     if (dto.price !== undefined) product.price = dto.price;
-    if (dto.promotionalPrice !== undefined) product.promotionalPrice = dto.promotionalPrice;
+    if (dto.promotionalPrice !== undefined)
+      product.promotionalPrice = dto.promotionalPrice;
     if (dto.active !== undefined) product.active = dto.active;
 
     if (dto.categoryId !== undefined) {

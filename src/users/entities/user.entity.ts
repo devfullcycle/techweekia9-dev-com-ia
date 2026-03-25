@@ -32,7 +32,11 @@ export class User {
   @Column({ length: 255, nullable: true, type: 'varchar', name: 'reset_token' })
   resetToken: string | null;
 
-  @Column({ type: 'timestamptz', nullable: true, name: 'reset_token_expires_at' })
+  @Column({
+    type: 'timestamptz',
+    nullable: true,
+    name: 'reset_token_expires_at',
+  })
   resetTokenExpiresAt: Date | null;
 
   @OneToMany(() => Address, (address) => address.user, { cascade: true })

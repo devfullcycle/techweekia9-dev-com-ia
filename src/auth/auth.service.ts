@@ -1,6 +1,7 @@
 import * as bcrypt from 'bcrypt';
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { UnauthorizedException } from '../common/exceptions/unauthorized.exception.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
@@ -16,11 +17,25 @@ export class AuthService {
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async register(dto: RegisterDto): Promise<SafeUser> {
-    const user = await this.usersService.createUser(dto.name, dto.email, dto.password);
-    const { password: _, resetToken: __, resetTokenExpiresAt: ___, ...safe } = user;
+    const user = await this.usersService.createUser(
+      dto.name,
+      dto.email,
+      dto.password,
+    );
+    this.eventEmitter.emit('user.registered', {
+      name: user.name,
+      email: user.email,
+    });
+    const {
+      password: _,
+      resetToken: __,
+      resetTokenExpiresAt: ___,
+      ...safe
+    } = user;
     return safe;
   }
 
@@ -45,7 +60,15 @@ export class AuthService {
   }
 
   async requestPasswordReset(dto: RequestPasswordResetDto): Promise<void> {
-    await this.usersService.generatePasswordResetToken(dto.email);
+    const result = await this.usersService.generatePasswordResetToken(
+      dto.email,
+    );
+    if (result) {
+      this.eventEmitter.emit('password.reset.requested', {
+        email: result.email,
+        rawToken: result.rawToken,
+      });
+    }
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<void> {

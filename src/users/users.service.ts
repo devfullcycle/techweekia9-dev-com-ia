@@ -33,9 +33,14 @@ export class UsersService {
     return user;
   }
 
-  async createUser(name: string, email: string, password: string): Promise<User> {
+  async createUser(
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<User> {
     const existing = await this.usersRepo.findByEmail(email);
-    if (existing) throw new ConflictException(`Email '${email}' already in use`);
+    if (existing)
+      throw new ConflictException(`Email '${email}' already in use`);
 
     const user = new User();
     user.name = name;
@@ -53,7 +58,8 @@ export class UsersService {
 
     if (dto.email !== undefined && dto.email !== user.email) {
       const existing = await this.usersRepo.findByEmail(dto.email);
-      if (existing) throw new ConflictException(`Email '${dto.email}' already in use`);
+      if (existing)
+        throw new ConflictException(`Email '${dto.email}' already in use`);
       user.email = dto.email;
     }
 
@@ -66,20 +72,24 @@ export class UsersService {
   async changePassword(userId: string, dto: ChangePasswordDto): Promise<void> {
     const user = await this.findById(userId);
     const valid = await bcrypt.compare(dto.currentPassword, user.password);
-    if (!valid) throw new DomainValidationException('Current password is incorrect');
+    if (!valid)
+      throw new DomainValidationException('Current password is incorrect');
 
     user.password = await bcrypt.hash(dto.newPassword, BCRYPT_ROUNDS);
     await this.usersRepo.save(user);
   }
 
-  async generatePasswordResetToken(email: string): Promise<void> {
+  async generatePasswordResetToken(
+    email: string,
+  ): Promise<{ email: string; rawToken: string } | null> {
     const user = await this.usersRepo.findByEmail(email);
-    if (!user) return; // silent — do not leak email existence
+    if (!user) return null; // silent — do not leak email existence
 
     const rawToken = crypto.randomBytes(32).toString('hex');
     user.resetToken = await bcrypt.hash(rawToken, BCRYPT_ROUNDS);
     user.resetTokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1h
     await this.usersRepo.save(user);
+    return { email: user.email, rawToken };
   }
 
   async resetPassword(rawToken: string, newPassword: string): Promise<void> {
@@ -94,7 +104,8 @@ export class UsersService {
       }
     }
 
-    if (!matched) throw new DomainValidationException('Invalid or expired reset token');
+    if (!matched)
+      throw new DomainValidationException('Invalid or expired reset token');
 
     matched.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
     matched.resetToken = null;
@@ -124,7 +135,11 @@ export class UsersService {
     return this.addressesRepo.save(address);
   }
 
-  async updateAddress(userId: string, addressId: string, dto: UpdateAddressDto): Promise<Address> {
+  async updateAddress(
+    userId: string,
+    addressId: string,
+    dto: UpdateAddressDto,
+  ): Promise<Address> {
     const address = await this.findOwnedAddress(userId, addressId);
 
     if (dto.zip !== undefined) address.zip = dto.zip;
@@ -152,7 +167,10 @@ export class UsersService {
     return this.addressesRepo.save(address);
   }
 
-  private async findOwnedAddress(userId: string, addressId: string): Promise<Address> {
+  private async findOwnedAddress(
+    userId: string,
+    addressId: string,
+  ): Promise<Address> {
     const address = await this.addressesRepo.findById(addressId);
     if (!address || address.user.id !== userId) {
       throw new NotFoundException('Address', addressId);

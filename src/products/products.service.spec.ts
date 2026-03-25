@@ -121,13 +121,20 @@ describe('ProductsService', () => {
 
   describe('findOne', () => {
     it('should find product by UUID', async () => {
-      const product = makeProduct({ id: '550e8400-e29b-41d4-a716-446655440000' });
+      const product = makeProduct({
+        id: '550e8400-e29b-41d4-a716-446655440000',
+      });
       repo.findById.mockResolvedValue(product);
 
-      const result = await service.findOne('550e8400-e29b-41d4-a716-446655440000');
+      const result = await service.findOne(
+        '550e8400-e29b-41d4-a716-446655440000',
+      );
 
       expect(result).toBe(product);
-      expect(repo.findById).toHaveBeenCalledWith('550e8400-e29b-41d4-a716-446655440000', true);
+      expect(repo.findById).toHaveBeenCalledWith(
+        '550e8400-e29b-41d4-a716-446655440000',
+        true,
+      );
       expect(repo.findBySlug).not.toHaveBeenCalled();
     });
 
@@ -153,7 +160,9 @@ describe('ProductsService', () => {
     it('should throw NotFoundException when product not found by slug', async () => {
       repo.findBySlug.mockResolvedValue(null);
 
-      await expect(service.findOne('produto-inexistente')).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('produto-inexistente')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -165,13 +174,15 @@ describe('ProductsService', () => {
     };
 
     it('should throw DomainValidationException when images array is empty', async () => {
-      await expect(
-        service.create({ ...validDto, images: [] }),
-      ).rejects.toThrow(DomainValidationException);
+      await expect(service.create({ ...validDto, images: [] })).rejects.toThrow(
+        DomainValidationException,
+      );
     });
 
     it('should throw NotFoundException when categoryId does not exist', async () => {
-      categoriesService.findOne.mockRejectedValue(new NotFoundException('Category', 'bad-id'));
+      categoriesService.findOne.mockRejectedValue(
+        new NotFoundException('Category', 'bad-id'),
+      );
 
       await expect(
         service.create({ ...validDto, categoryId: 'bad-id' }),
@@ -251,22 +262,28 @@ describe('ProductsService', () => {
     it('should throw NotFoundException when product not found', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.update('non-existent', { name: 'X' })).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.update('non-existent', { name: 'X' }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw ConflictException when new name slug conflicts', async () => {
       repo.findById.mockResolvedValue(makeProduct({ id: 'id1' }));
-      repo.findBySlug.mockResolvedValue(makeProduct({ id: 'id2', slug: 'outro-produto' }));
-
-      await expect(service.update('id1', { name: 'Outro Produto' })).rejects.toThrow(
-        ConflictException,
+      repo.findBySlug.mockResolvedValue(
+        makeProduct({ id: 'id2', slug: 'outro-produto' }),
       );
+
+      await expect(
+        service.update('id1', { name: 'Outro Produto' }),
+      ).rejects.toThrow(ConflictException);
     });
 
     it('should regenerate slug when name changes', async () => {
-      const product = makeProduct({ id: 'id1', name: 'Produto Antigo', slug: 'produto-antigo' });
+      const product = makeProduct({
+        id: 'id1',
+        name: 'Produto Antigo',
+        slug: 'produto-antigo',
+      });
       repo.findById.mockResolvedValue(product);
       repo.findBySlug.mockResolvedValue(null);
       repo.save.mockImplementation((p: Product) => Promise.resolve(p));
@@ -283,7 +300,9 @@ describe('ProductsService', () => {
     it('should throw NotFoundException when product not found', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.remove('non-existent')).rejects.toThrow(NotFoundException);
+      await expect(service.remove('non-existent')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should delete product when found', async () => {
@@ -300,17 +319,17 @@ describe('ProductsService', () => {
     it('should throw NotFoundException when product not found', async () => {
       repo.findById.mockResolvedValue(null);
 
-      await expect(service.updateStock('non-existent', { quantity: 5 })).rejects.toThrow(
-        NotFoundException,
-      );
+      await expect(
+        service.updateStock('non-existent', { quantity: 5 }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw DomainValidationException when delta would make stock negative', async () => {
       repo.findById.mockResolvedValue(makeProduct({ stock: 3 }));
 
-      await expect(service.updateStock('prod-uuid', { quantity: -5 })).rejects.toThrow(
-        DomainValidationException,
-      );
+      await expect(
+        service.updateStock('prod-uuid', { quantity: -5 }),
+      ).rejects.toThrow(DomainValidationException);
     });
 
     it('should allow delta that brings stock to exactly 0', async () => {
@@ -320,7 +339,9 @@ describe('ProductsService', () => {
 
       await service.updateStock('prod-uuid', { quantity: -3 });
 
-      expect(repo.save).toHaveBeenCalledWith(expect.objectContaining({ stock: 0 }));
+      expect(repo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ stock: 0 }),
+      );
     });
 
     it('should add stock with positive delta', async () => {
@@ -330,7 +351,9 @@ describe('ProductsService', () => {
 
       await service.updateStock('prod-uuid', { quantity: 5 });
 
-      expect(repo.save).toHaveBeenCalledWith(expect.objectContaining({ stock: 15 }));
+      expect(repo.save).toHaveBeenCalledWith(
+        expect.objectContaining({ stock: 15 }),
+      );
     });
   });
 });

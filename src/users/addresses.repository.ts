@@ -19,7 +19,9 @@ export class AddressesRepository {
   }
 
   findDefaultByUserId(userId: string): Promise<Address | null> {
-    return this.repo.findOne({ where: { user: { id: userId }, isDefault: true } });
+    return this.repo.findOne({
+      where: { user: { id: userId }, isDefault: true },
+    });
   }
 
   save(address: Address): Promise<Address> {
@@ -31,6 +33,9 @@ export class AddressesRepository {
   }
 
   async clearDefaultForUser(userId: string): Promise<void> {
-    await this.repo.update({ user: { id: userId }, isDefault: true }, { isDefault: false });
+    await this.repo.update(
+      { user: { id: userId }, isDefault: true },
+      { isDefault: false },
+    );
   }
 }

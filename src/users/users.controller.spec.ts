@@ -19,14 +19,41 @@ const mockUsersService = () => ({
   setDefaultAddress: jest.fn(),
 });
 
-const currentUser: CurrentUserPayload = { id: 'user-id', email: 'alice@test.com', role: Role.CUSTOMER };
+const currentUser: CurrentUserPayload = {
+  id: 'user-id',
+  email: 'alice@test.com',
+  role: Role.CUSTOMER,
+};
 
-function safeUser(): Omit<User, 'password' | 'resetToken' | 'resetTokenExpiresAt'> {
-  return { id: 'user-id', name: 'Alice', email: 'alice@test.com', phone: null, role: Role.CUSTOMER, addresses: [], createdAt: new Date(), updatedAt: new Date() } as any;
+function safeUser(): Omit<
+  User,
+  'password' | 'resetToken' | 'resetTokenExpiresAt'
+> {
+  return {
+    id: 'user-id',
+    name: 'Alice',
+    email: 'alice@test.com',
+    phone: null,
+    role: Role.CUSTOMER,
+    addresses: [],
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  } as any;
 }
 
 function makeAddress(): Address {
-  return { id: 'addr-id', zip: '01310-100', street: 'Av. Paulista', number: '1000', complement: null, neighborhood: 'Bela Vista', city: 'São Paulo', state: 'SP', label: AddressLabel.HOME, isDefault: false } as Address;
+  return {
+    id: 'addr-id',
+    zip: '01310-100',
+    street: 'Av. Paulista',
+    number: '1000',
+    complement: null,
+    neighborhood: 'Bela Vista',
+    city: 'São Paulo',
+    state: 'SP',
+    label: AddressLabel.HOME,
+    isDefault: false,
+  } as Address;
 }
 
 describe('UsersController', () => {
@@ -48,7 +75,12 @@ describe('UsersController', () => {
 
   describe('getMe', () => {
     it('should return user without sensitive fields', async () => {
-      const user = { ...safeUser(), password: 'hashed', resetToken: null, resetTokenExpiresAt: null };
+      const user = {
+        ...safeUser(),
+        password: 'hashed',
+        resetToken: null,
+        resetTokenExpiresAt: null,
+      };
       usersService.findById.mockResolvedValue(user);
 
       const result = await controller.getMe(currentUser);
@@ -61,13 +93,23 @@ describe('UsersController', () => {
 
   describe('updateProfile', () => {
     it('should return updated user without sensitive fields', async () => {
-      const user = { ...safeUser(), name: 'Alice Updated', password: 'hashed', resetToken: null, resetTokenExpiresAt: null };
+      const user = {
+        ...safeUser(),
+        name: 'Alice Updated',
+        password: 'hashed',
+        resetToken: null,
+        resetTokenExpiresAt: null,
+      };
       usersService.updateProfile.mockResolvedValue(user);
 
-      const result = await controller.updateProfile(currentUser, { name: 'Alice Updated' });
+      const result = await controller.updateProfile(currentUser, {
+        name: 'Alice Updated',
+      });
 
       expect(result).not.toHaveProperty('password');
-      expect(usersService.updateProfile).toHaveBeenCalledWith('user-id', { name: 'Alice Updated' });
+      expect(usersService.updateProfile).toHaveBeenCalledWith('user-id', {
+        name: 'Alice Updated',
+      });
     });
   });
 
@@ -87,7 +129,14 @@ describe('UsersController', () => {
     it('should delegate to usersService with correct userId', async () => {
       const address = makeAddress();
       usersService.createAddress.mockResolvedValue(address);
-      const dto = { zip: '01310-100', street: 'Av. Paulista', number: '1000', neighborhood: 'Bela Vista', city: 'São Paulo', state: 'SP' };
+      const dto = {
+        zip: '01310-100',
+        street: 'Av. Paulista',
+        number: '1000',
+        neighborhood: 'Bela Vista',
+        city: 'São Paulo',
+        state: 'SP',
+      };
 
       const result = await controller.createAddress(currentUser, dto);
 
@@ -104,7 +153,10 @@ describe('UsersController', () => {
       const result = await controller.setDefaultAddress(currentUser, 'addr-id');
 
       expect(result.isDefault).toBe(true);
-      expect(usersService.setDefaultAddress).toHaveBeenCalledWith('user-id', 'addr-id');
+      expect(usersService.setDefaultAddress).toHaveBeenCalledWith(
+        'user-id',
+        'addr-id',
+      );
     });
   });
 });

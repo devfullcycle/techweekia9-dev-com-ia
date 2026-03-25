@@ -82,19 +82,30 @@ describe('UsersService', () => {
   describe('createUser', () => {
     it('should hash the password with bcrypt and save', async () => {
       usersRepo.findByEmail.mockResolvedValue(null);
-      usersRepo.save.mockImplementation((u: User) => Promise.resolve({ ...u, id: 'new-id' }));
+      usersRepo.save.mockImplementation((u: User) =>
+        Promise.resolve({ ...u, id: 'new-id' }),
+      );
 
-      const user = await service.createUser('Alice', 'alice@test.com', 'pass1234');
+      const user = await service.createUser(
+        'Alice',
+        'alice@test.com',
+        'pass1234',
+      );
 
       expect(user.id).toBe('new-id');
-      const isHashed = await bcrypt.compare('pass1234', usersRepo.save.mock.calls[0][0].password);
+      const isHashed = await bcrypt.compare(
+        'pass1234',
+        usersRepo.save.mock.calls[0][0].password,
+      );
       expect(isHashed).toBe(true);
     });
 
     it('should throw ConflictException when email already exists', async () => {
       usersRepo.findByEmail.mockResolvedValue(makeUser());
 
-      await expect(service.createUser('Bob', 'alice@test.com', 'pass1234')).rejects.toThrow(ConflictException);
+      await expect(
+        service.createUser('Bob', 'alice@test.com', 'pass1234'),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
@@ -110,7 +121,9 @@ describe('UsersService', () => {
     it('should throw NotFoundException when not found', async () => {
       usersRepo.findById.mockResolvedValue(null);
 
-      await expect(service.findById('missing')).rejects.toThrow(NotFoundException);
+      await expect(service.findById('missing')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -121,7 +134,10 @@ describe('UsersService', () => {
       usersRepo.findById.mockResolvedValue(user);
       usersRepo.save.mockImplementation((u: User) => Promise.resolve(u));
 
-      await service.changePassword('user-id', { currentPassword: 'correct', newPassword: 'newpass1234' });
+      await service.changePassword('user-id', {
+        currentPassword: 'correct',
+        newPassword: 'newpass1234',
+      });
 
       const savedPassword = usersRepo.save.mock.calls[0][0].password;
       const isNew = await bcrypt.compare('newpass1234', savedPassword);
@@ -133,8 +149,36 @@ describe('UsersService', () => {
       usersRepo.findById.mockResolvedValue(user);
 
       await expect(
-        service.changePassword('user-id', { currentPassword: 'wrong', newPassword: 'newpass1234' }),
+        service.changePassword('user-id', {
+          currentPassword: 'wrong',
+          newPassword: 'newpass1234',
+        }),
       ).rejects.toThrow(DomainValidationException);
+    });
+  });
+
+  describe('generatePasswordResetToken', () => {
+    it('should return { email, rawToken } when user exists', async () => {
+      const user = makeUser();
+      usersRepo.findByEmail.mockResolvedValue(user);
+      usersRepo.save.mockImplementation((u: User) => Promise.resolve(u));
+
+      const result = await service.generatePasswordResetToken('alice@test.com');
+
+      expect(result).not.toBeNull();
+      expect(result!.email).toBe('alice@test.com');
+      expect(typeof result!.rawToken).toBe('string');
+      expect(result!.rawToken.length).toBeGreaterThan(0);
+    });
+
+    it('should return null when email does not exist', async () => {
+      usersRepo.findByEmail.mockResolvedValue(null);
+
+      const result =
+        await service.generatePasswordResetToken('unknown@test.com');
+
+      expect(result).toBeNull();
+      expect(usersRepo.save).not.toHaveBeenCalled();
     });
   });
 
@@ -142,14 +186,20 @@ describe('UsersService', () => {
     it('should throw DomainValidationException when no candidates', async () => {
       usersRepo.findAllWithActiveResetToken.mockResolvedValue([]);
 
-      await expect(service.resetPassword('rawtoken', 'newpass')).rejects.toThrow(DomainValidationException);
+      await expect(
+        service.resetPassword('rawtoken', 'newpass'),
+      ).rejects.toThrow(DomainValidationException);
     });
 
     it('should throw DomainValidationException when token does not match any candidate', async () => {
-      const user = makeUser({ resetToken: await bcrypt.hash('other-token', 10) });
+      const user = makeUser({
+        resetToken: await bcrypt.hash('other-token', 10),
+      });
       usersRepo.findAllWithActiveResetToken.mockResolvedValue([user]);
 
-      await expect(service.resetPassword('wrong-token', 'newpass')).rejects.toThrow(DomainValidationException);
+      await expect(
+        service.resetPassword('wrong-token', 'newpass'),
+      ).rejects.toThrow(DomainValidationException);
     });
 
     it('should reset password and clear token when valid', async () => {
@@ -188,7 +238,9 @@ describe('UsersService', () => {
       const address = makeAddress({ user: makeUser({ id: 'other-user' }) });
       addressesRepo.findById.mockResolvedValue(address);
 
-      await expect(service.setDefaultAddress('user-id', 'addr-id')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.setDefaultAddress('user-id', 'addr-id'),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 });

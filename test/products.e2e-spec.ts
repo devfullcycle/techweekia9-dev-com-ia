@@ -5,7 +5,10 @@ import { cleanDatabase, createTestApp } from './helpers/create-app.helper.js';
 
 const IMAGE = { url: 'https://example.com/img.jpg' };
 
-async function createCategory(app: INestApplication, name: string): Promise<{ id: string }> {
+async function createCategory(
+  app: INestApplication,
+  name: string,
+): Promise<{ id: string }> {
   const res = await request(app.getHttpServer())
     .post('/api/categories')
     .send({ name })
@@ -46,7 +49,9 @@ describe('Products (e2e)', () => {
 
   describe('GET /api/products', () => {
     it('should return 200 with paginated result structure', async () => {
-      const res = await request(app.getHttpServer()).get('/api/products').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/api/products')
+        .expect(200);
 
       expect(res.body).toMatchObject({
         data: expect.any(Array),
@@ -61,7 +66,9 @@ describe('Products (e2e)', () => {
       await createProduct(app, { name: 'Ativo', active: true });
       await createProduct(app, { name: 'Inativo', active: false });
 
-      const res = await request(app.getHttpServer()).get('/api/products').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/api/products')
+        .expect(200);
 
       expect(res.body.total).toBe(1);
       expect(res.body.data[0].name).toBe('Ativo');
@@ -145,13 +152,17 @@ describe('Products (e2e)', () => {
     });
 
     it('should return 400 when limit exceeds 100', async () => {
-      await request(app.getHttpServer()).get('/api/products?limit=101').expect(400);
+      await request(app.getHttpServer())
+        .get('/api/products?limit=101')
+        .expect(400);
     });
 
     it('should include stockStatus on each item', async () => {
       await createProduct(app, { name: 'Produto', stock: 10 });
 
-      const res = await request(app.getHttpServer()).get('/api/products').expect(200);
+      const res = await request(app.getHttpServer())
+        .get('/api/products')
+        .expect(200);
 
       expect(res.body.data[0].stockStatus).toBeDefined();
     });
@@ -159,7 +170,10 @@ describe('Products (e2e)', () => {
 
   describe('GET /api/products/:idOrSlug', () => {
     it('should return 200 with full product detail including images and stockStatus', async () => {
-      const created = await createProduct(app, { name: 'Produto Detalhe', stock: 10 });
+      const created = await createProduct(app, {
+        name: 'Produto Detalhe',
+        stock: 10,
+      });
 
       const res = await request(app.getHttpServer())
         .get(`/api/products/${created.id}`)
@@ -197,7 +211,10 @@ describe('Products (e2e)', () => {
     });
 
     it('should include stockStatus "esgotado" when stock is 0', async () => {
-      const created = await createProduct(app, { name: 'Sem Estoque', stock: 0 });
+      const created = await createProduct(app, {
+        name: 'Sem Estoque',
+        stock: 0,
+      });
 
       const res = await request(app.getHttpServer())
         .get(`/api/products/${created.id}`)
@@ -207,7 +224,10 @@ describe('Products (e2e)', () => {
     });
 
     it('should include stockStatus "poucas unidades" when stock is 1–5', async () => {
-      const created = await createProduct(app, { name: 'Poucas Unidades', stock: 3 });
+      const created = await createProduct(app, {
+        name: 'Poucas Unidades',
+        stock: 3,
+      });
 
       const res = await request(app.getHttpServer())
         .get(`/api/products/${created.id}`)
@@ -217,7 +237,10 @@ describe('Products (e2e)', () => {
     });
 
     it('should include stockStatus "em estoque" when stock > 5', async () => {
-      const created = await createProduct(app, { name: 'Em Estoque', stock: 20 });
+      const created = await createProduct(app, {
+        name: 'Em Estoque',
+        stock: 20,
+      });
 
       const res = await request(app.getHttpServer())
         .get(`/api/products/${created.id}`)
@@ -281,7 +304,9 @@ describe('Products (e2e)', () => {
         .get(`/api/products/${res.body.id}`)
         .expect(200);
 
-      const primaryImages = detail.body.images.filter((img: any) => img.isPrimary);
+      const primaryImages = detail.body.images.filter(
+        (img: any) => img.isPrimary,
+      );
       expect(primaryImages).toHaveLength(1);
       expect(primaryImages[0].url).toBe('https://example.com/a.jpg');
     });
@@ -289,7 +314,10 @@ describe('Products (e2e)', () => {
 
   describe('PATCH /api/products/:id/stock', () => {
     it('should return 200 with updated stock', async () => {
-      const created = await createProduct(app, { name: 'Produto Estoque', stock: 10 });
+      const created = await createProduct(app, {
+        name: 'Produto Estoque',
+        stock: 10,
+      });
 
       const res = await request(app.getHttpServer())
         .patch(`/api/products/${created.id}/stock`)
@@ -300,7 +328,10 @@ describe('Products (e2e)', () => {
     });
 
     it('should return 422 when delta would make stock negative', async () => {
-      const created = await createProduct(app, { name: 'Produto Limite', stock: 3 });
+      const created = await createProduct(app, {
+        name: 'Produto Limite',
+        stock: 3,
+      });
 
       await request(app.getHttpServer())
         .patch(`/api/products/${created.id}/stock`)

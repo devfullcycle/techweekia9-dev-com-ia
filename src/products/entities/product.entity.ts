@@ -37,7 +37,11 @@ export class Product {
   @Column({ default: true })
   active: boolean;
 
-  @ManyToOne(() => Category, { nullable: true, onDelete: 'SET NULL', eager: false })
+  @ManyToOne(() => Category, {
+    nullable: true,
+    onDelete: 'SET NULL',
+    eager: false,
+  })
   @JoinColumn({ name: 'category_id' })
   category: Category | null;
 
