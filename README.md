@@ -1,98 +1,232 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# FullCycle Mercadinho
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API de e-commerce B2C construída com **NestJS 11** e **TypeScript**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Este projeto foi desenvolvido durante a **TechWeek de IA da Full Cycle** como demonstração prática de desenvolvimento assistido por agentes de IA (coding agents). O foco não é apenas o produto final, mas o **processo**: como estruturar regras para a IA, criar planejamentos, e usar técnicas como `git worktree` para desenvolver features em paralelo com agentes independentes.
 
-## Description
+> Consulte o [PRD completo](docs/PRD.md) para os requisitos detalhados do produto.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+---
 
-## Project setup
+## Branches e Fases do Projeto
 
-```bash
-$ npm install
+O projeto está organizado em branches que representam as diferentes fases de desenvolvimento e as técnicas de IA utilizadas:
+
+```
+main
+ ├── feature/auth     ← Fase 0 (Catálogo) + Fase 1 (Autenticação)
+ ├── feature/cart      ← Fase 2 (Carrinho) — via git worktree + IA
+ └── feature/email     ← Fase 5 (Notificações por Email) — via git worktree + IA
 ```
 
-## Compile and run the project
+| Fase | Funcionalidade | Branch | Seção do PRD |
+|------|---------------|--------|-------------|
+| 0 | Catálogo de Produtos | `feature/auth` | 4.1 |
+| 1 | Autenticação (Conta do Cliente) | `feature/auth` | 4.2 |
+| 2 | Carrinho de Compras | `feature/cart` | 4.3 |
+| 5 | Notificações por Email | `feature/email` | 4.7 |
+
+### `main` — Setup inicial
+
+Contém a estrutura base do projeto NestJS e o arquivo `CLAUDE.md` com as guidelines iniciais para o agente de IA. Este arquivo funciona como um "manual de instruções" que orienta o coding agent sobre arquitetura, padrões REST, convenções de código e como rodar o projeto.
+
+### `feature/auth` — Fase 0 (Catálogo) + Fase 1 (Autenticação)
+
+Implementação completa do **catálogo de produtos** (listagem, categorias, busca, filtros, paginação) e do sistema de **autenticação** (cadastro, login, JWT).
+
+Além do código, esta branch contém a evolução das ferramentas de IA:
+
+- **Subdivisão das Claude rules** — O `CLAUDE.md` monolítico foi dividido em regras modulares para contextos específicos, permitindo que o agente receba instruções mais focadas dependendo da tarefa.
+- **Skill de boas práticas NestJS** — Skill customizada com padrões e convenções específicos do NestJS para guiar a geração de código.
+- **`prompt.md`** — Arquivo documentando todos os prompts utilizados: criação das rules iniciais, melhorias iterativas do `CLAUDE.md`, e criação de um planejamento estruturado para as fases de desenvolvimento.
+
+### `feature/cart` — Fase 2 (Carrinho de Compras)
+
+Implementação do **carrinho de compras**: adicionar/remover itens, persistência de sessão, validação de estoque e migração do carrinho ao fazer login.
+
+Desenvolvida **em paralelo** com a branch `feature/email` usando **`git worktree`**, permitindo que dois agentes de IA trabalhassem simultaneamente em features independentes, cada um com seu próprio diretório de trabalho.
+
+### `feature/email` — Fase 5 (Notificações por Email)
+
+Implementação das **notificações por email**: confirmação de cadastro, confirmação de pedido, atualização de status e recuperação de senha.
+
+Também desenvolvida **em paralelo** via `git worktree` + IA, demonstrando como escalar o desenvolvimento com múltiplos agentes trabalhando ao mesmo tempo sem conflitos de branch.
+
+---
+
+## Desenvolvimento com IA
+
+Este projeto demonstra um workflow de desenvolvimento assistido por IA com as seguintes técnicas:
+
+### 1. Claude Rules (`CLAUDE.md`)
+
+O arquivo `CLAUDE.md` na raiz do projeto funciona como um contrato entre o desenvolvedor e o agente de IA. Ele define:
+- Comandos de desenvolvimento (sempre via Docker)
+- Arquitetura em camadas e separação de responsabilidades
+- Convenções REST (URLs, métodos, status codes)
+- Estratégia de testes (pirâmide de testes)
+- Padrões de banco de dados e migrations
+
+### 2. Subdivisão de Rules (branch `feature/auth`)
+
+Conforme o projeto cresceu, o `CLAUDE.md` monolítico foi dividido em arquivos modulares. Isso permite que o agente receba apenas as instruções relevantes para a tarefa atual, reduzindo ruído e melhorando a qualidade do código gerado.
+
+### 3. Skills Customizadas
+
+Uma skill de boas práticas do NestJS foi criada para padronizar a geração de código — garantindo que módulos, controllers, services, DTOs e testes sigam as convenções do framework.
+
+### 4. Prompt Engineering (`prompt.md`)
+
+O arquivo `prompt.md` documenta os prompts utilizados ao longo do desenvolvimento:
+- Criação das rules iniciais
+- Melhorias iterativas das rules
+- Melhoria do `CLAUDE.md`
+- Criação de planejamento estruturado para implementação das fases
+
+### 5. Git Worktree para Desenvolvimento Paralelo
+
+Usando `git worktree`, foi possível criar diretórios de trabalho independentes para branches diferentes. Isso permitiu que **dois agentes de IA** trabalhassem **simultaneamente** em features distintas (`feature/cart` e `feature/email`), sem conflitos, maximizando a produtividade.
 
 ```bash
-# development
-$ npm run start
+# Exemplo: criando worktrees para desenvolvimento paralelo
+git worktree add ../mercadinho-cart feature/cart
+git worktree add ../mercadinho-email feature/email
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# Cada diretório tem seu próprio agente de IA trabalhando independentemente
 ```
 
-## Run tests
+---
+
+## Pré-requisitos
+
+- [Docker](https://docs.docker.com/get-docker/)
+- [Docker Compose](https://docs.docker.com/compose/install/)
+
+Não é necessário ter Node.js instalado localmente — tudo roda dentro dos containers.
+
+---
+
+## Quick Start
 
 ```bash
-# unit tests
-$ npm run test
+# 1. Subir os containers (API + PostgreSQL)
+docker compose up -d
 
-# e2e tests
-$ npm run test:e2e
+# 2. Instalar dependências
+docker compose exec nestjs-api npm install
 
-# test coverage
-$ npm run test:cov
+# 3. Rodar em modo de desenvolvimento (watch mode)
+docker compose exec nestjs-api npm run start:dev
 ```
 
-## Deployment
+A API estará disponível em `http://localhost:3000`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+---
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Comandos
+
+> **Importante:** Todos os comandos devem ser executados dentro do container Docker. Nunca rode `npm`, `npx` ou `node` diretamente no host.
+
+### Desenvolvimento
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+# Watch mode
+docker compose exec nestjs-api npm run start:dev
+
+# Build de produção
+docker compose exec nestjs-api npm run build
+
+# Lint (com auto-fix)
+docker compose exec nestjs-api npm run lint
+
+# Formatação (Prettier)
+docker compose exec nestjs-api npm run format
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Testes
 
-## Resources
+```bash
+# Testes unitários
+docker compose exec nestjs-api npm test
 
-Check out a few resources that may come in handy when working with NestJS:
+# Rodar um teste específico
+docker compose exec nestjs-api npx jest --testPathPattern=<pattern>
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+# Testes E2E
+docker compose exec nestjs-api npm run test:e2e
 
-## Support
+# Cobertura de testes
+docker compose exec nestjs-api npm run test:cov
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### Banco de Dados
 
-## Stay in touch
+```bash
+# Gerar migration
+docker compose exec nestjs-api npx typeorm migration:generate src/migrations/<NomeDaMigration> -d src/data-source.ts
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+# Rodar migrations
+docker compose exec nestjs-api npx typeorm migration:run -d src/data-source.ts
 
-## License
+# Acessar o PostgreSQL
+docker compose exec db psql -U fullcycle -d fullcycle
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+---
+
+## Arquitetura
+
+O projeto segue uma **arquitetura em camadas (MVC)** com separação estrita de responsabilidades:
+
+```
+Controller (HTTP) → Service (Lógica de Negócio) → Repository (Dados)
+```
+
+- **Controllers** — Camada fina de HTTP: parsing de request, validação via DTOs, status codes e formatação de response. Delega toda lógica para services.
+- **Services** — Lógica de negócio pura, sem dependência de HTTP. Lançam erros de domínio (nunca `HttpException`). Reutilizáveis por qualquer interface (CLI, filas, gRPC).
+- **Repositories** — Entidades TypeORM e acesso a dados com PostgreSQL.
+
+### Stack
+
+| Tecnologia | Uso |
+|------------|-----|
+| **NestJS 11** | Framework da API |
+| **TypeScript** | Linguagem |
+| **TypeORM** | ORM e migrations |
+| **PostgreSQL 16** | Banco de dados |
+| **Docker** | Ambiente de desenvolvimento |
+| **Stripe** | Pagamentos |
+| **Jest** | Testes (unitários e E2E) |
+| **ESLint + Prettier** | Qualidade e formatação de código |
+
+---
+
+## Estrutura do Projeto
+
+```
+├── CLAUDE.md              # Guidelines para o agente de IA
+├── compose.yaml           # Docker Compose (API + PostgreSQL)
+├── Dockerfile.dev         # Container de desenvolvimento
+├── docs/
+│   └── PRD.md             # Documento de requisitos do produto
+├── src/
+│   ├── main.ts            # Entry point da aplicação
+│   ├── app.module.ts      # Módulo raiz
+│   ├── app.controller.ts  # Controller raiz
+│   ├── app.service.ts     # Service raiz
+│   └── app.controller.spec.ts  # Teste do controller
+├── test/
+│   ├── app.e2e-spec.ts    # Teste E2E
+│   └── jest-e2e.json      # Config do Jest E2E
+├── package.json
+├── tsconfig.json
+└── eslint.config.mjs
+```
+
+> As branches `feature/*` contêm módulos adicionais (products, auth, cart, email, etc.) dentro de `src/`.
+
+---
+
+## Licença
+
+Este projeto é parte do material educacional da [Full Cycle](https://fullcycle.com.br).
